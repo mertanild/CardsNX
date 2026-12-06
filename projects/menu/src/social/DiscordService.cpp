@@ -4,6 +4,7 @@
 #include "discord/api.h"
 #include "discord/parse.h"
 #include "net/async.h"
+#include "net/dpi_tunnel.hpp"
 #include "net/http.h"
 #include "platform/platform.h"
 #include "themeshop/ThemeHttp.hpp"
@@ -13,6 +14,7 @@
 
 #include <switch.h>
 #include <switchu/sd_commit.hpp>
+#include <switchu/tls_roots.hpp>
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -240,6 +242,7 @@ void DiscordService::activate() {
     if (m_started) return;
     m_started = true;
     Log::Init("sdmc:/config/CardsNX/discord.log");
+    switchu::tls::proxyFor = DpiTunnel::ProxyFor; // past an ISP's filter on the server name
     // Sockets, nifm and curl: shared with the Theme Shop (initialised once).
     if (!themeshop::http::initialize()) {
         m_state = State::Failed;

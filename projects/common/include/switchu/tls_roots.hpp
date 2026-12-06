@@ -60,11 +60,18 @@ inline void preferRoot(const std::string& url, const char* file) {
     if (h.file.empty() && !h.tried) h.file = file;
 }
 
+// A proxy for a host ("": none). HOME sets it for Discord (net/dpi_tunnel.hpp).
+inline std::string (*proxyFor)(const std::string& host) = nullptr;
+
 // curl_easy_perform, with the roots for a host the console's store refuses.
 // `again` empties what a failed try wrote, before the next one.
 inline CURLcode perform(CURL* c, const std::string& url, const std::string& certDir,
                         const std::function<void()>& again = nullptr) {
     const std::string host = hostOf(url);
+    if (proxyFor) {
+        const std::string proxy = proxyFor(host);
+        if (!proxy.empty()) curl_easy_setopt(c, CURLOPT_PROXY, proxy.c_str());
+    }
     std::string known;
     {
         std::lock_guard<std::mutex> lk(hostsMutex());
