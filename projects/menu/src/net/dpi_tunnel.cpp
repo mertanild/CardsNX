@@ -124,7 +124,7 @@ std::string ProxyFor(const std::string& host) {
         const int fd = socket(AF_INET, SOCK_STREAM, 0);
         sockaddr_in a{};
         a.sin_family = AF_INET;
-        a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        a.sin_addr.s_addr = inet_addr("127.0.0.1"); // (libnx has no INADDR_LOOPBACK)
         socklen_t alen = sizeof a;
         if (fd < 0 || bind(fd, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 || listen(fd, 16) != 0
             || getsockname(fd, reinterpret_cast<sockaddr*>(&a), &alen) != 0) {
